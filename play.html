@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>게임 플레이 · 멍냥 대모험</title>
+<meta name="description" content="브라우저에서 바로 즐기는 멍냥 대모험 – 설치 없이 플레이">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html">🐾 멍냥 대모험</a>
+  <nav><a href="index.html">홈</a><a href="characters.html">캐릭터·세계관</a><a href="news.html">공지·블로그</a><a class="on" href="play.html">▶ 게임 플레이</a></nav>
+</div></header>
+
+<main>
+<section><div class="wrap">
+  <div class="center"><h2>🎮 바로 플레이</h2><p class="lead">설치 없이 브라우저에서 바로! 이동은 방향키/WASD, 아이템 사용은 게임 안내를 따라 주세요.</p></div>
+
+  <div class="player" id="player">
+    <div class="screen" id="screen">
+      <div class="cover" id="cover">
+        <img src="images/hero.png" alt="">
+        <div class="cover-in">
+          <button class="btn" id="startBtn" type="button">▶ 게임 시작</button>
+          <p class="hint" id="hint">처음에는 약 50MB를 내려받아요. 잠시만 기다려 주세요.</p>
+        </div>
+      </div>
+    </div>
+    <div class="bar">
+      <span id="status">대기 중</span>
+      <span>
+        <button class="mini" id="fsBtn" type="button">⛶ 전체화면</button>
+        <button class="mini" id="reBtn" type="button">↻ 다시 시작</button>
+        <a class="mini" id="openBtn" target="_blank" rel="noopener">↗ 새 창에서 열기</a>
+      </span>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:28px">
+    <div class="card"><div class="ico">⌨️</div><h3>조작</h3><p>방향키 또는 WASD로 이동하고, 게임 화면 안내에 따라 던지기·스킬을 사용해요. 화면을 한 번 클릭하면 키 입력이 들어가요.</p></div>
+    <div class="card"><div class="ico">🏆</div><h3>온라인 랭킹</h3><p>전체 클리어 기록은 닉네임과 함께 이 기기의 랭킹에 저장돼요.</p></div>
+    <div class="card"><div class="ico">💻</div><h3>권장 환경</h3><p>최신 Chrome / Edge 데스크톱을 권장해요. 모바일은 키보드가 없어 플레이가 어려워요.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">© 2026 멍냥 대모험</div></footer>
+
+<script>
+/* 게임은 이 사이트의 game/ 폴더에 함께 들어 있어요 (GitHub Pages에서도 그대로 동작). */
+const url = 'game/index.html';
+
+const $ = id => document.getElementById(id);
+const screen = $('screen'), status = $('status'), hint = $('hint');
+$('openBtn').href = url;
+
+function setStatus(t){ status.textContent = t; }
+
+async function serverUp(){
+  try{
+    const c = new AbortController(); setTimeout(()=>c.abort(), 4000);
+    await fetch(url, {mode:'no-cors', cache:'no-store', signal:c.signal});
+    return true;
+  }catch(e){ return false; }
+}
+
+async function startGame(){
+  $('startBtn').disabled = true; setStatus('서버 확인 중…');
+  if(!(await serverUp())){
+    $('startBtn').disabled = false;
+    setStatus('⚠ 게임을 불러올 수 없어요');
+    hint.textContent = '게임 파일을 불러오지 못했어요. 페이지를 새로고침한 뒤 다시 눌러 주세요.';
+    return;
+  }
+  setStatus('게임 불러오는 중… (처음엔 조금 걸려요)');
+  screen.innerHTML = '';
+  const f = document.createElement('iframe');
+  f.src = url; f.title = '멍냥 대모험 게임'; f.allow = 'fullscreen; autoplay; gamepad'; f.allowFullscreen = true;
+  f.onload = () => { setStatus('플레이 중 – 화면을 클릭하면 조작할 수 있어요'); f.focus(); };
+  screen.appendChild(f);
+}
+$('startBtn').onclick = startGame;
+$('reBtn').onclick = () => { const f = screen.querySelector('iframe'); if(f){ f.src = url; setStatus('다시 불러오는 중…'); } else startGame(); };
+$('fsBtn').onclick = () => { const el = $('screen'); (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el); };
+</script>
+</body>
+</html>
