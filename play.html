@@ -19,6 +19,7 @@
   <div class="center"><h2>🎮 바로 플레이</h2><p class="lead">설치 없이 브라우저에서 바로! 이동은 방향키/WASD, 아이템 사용은 게임 안내를 따라 주세요.</p></div>
 
   <div class="player" id="player">
+    <button id="fsClose" type="button" style="display:none">✕ 전체화면 닫기 (Esc)</button>
     <div class="screen" id="screen">
       <div class="cover" id="cover">
         <img src="images/hero.png" alt="">
@@ -83,7 +84,24 @@ async function startGame(){
 }
 $('startBtn').onclick = startGame;
 $('reBtn').onclick = () => { const f = screen.querySelector('iframe'); if(f){ f.src = url; setStatus('다시 불러오는 중…'); } else startGame(); };
-$('fsBtn').onclick = () => { const el = $('screen'); (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el); };
+// 전체화면: 브라우저 기본 전체화면을 먼저 시도하고, 막혀 있으면 화면을 꽉 채우는 확대 모드로 대신해요.
+function setPseudoFs(on){
+  screen.classList.toggle('pseudo-fs', on);
+  document.body.classList.toggle('no-scroll', on);
+  $('fsClose').style.display = on ? 'block' : 'none';
+  const f = screen.querySelector('iframe'); if(f) f.focus();
+}
+$('fsClose').onclick = () => setPseudoFs(false);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') setPseudoFs(false); });
+$('fsBtn').onclick = async () => {
+  if(screen.classList.contains('pseudo-fs')){ setPseudoFs(false); return; }
+  if(document.fullscreenElement){ document.exitFullscreen(); return; }
+  let f = screen.querySelector('iframe');
+  if(!f){ await startGame(); f = screen.querySelector('iframe'); if(!f) return; }
+  const req = f.requestFullscreen || f.webkitRequestFullscreen;
+  try{ if(req) await req.call(f); }catch(e){}
+  setTimeout(() => { if(!document.fullscreenElement && !document.webkitFullscreenElement) setPseudoFs(true); else f.focus(); }, 350);
+};
 </script>
 </body>
 </html>
