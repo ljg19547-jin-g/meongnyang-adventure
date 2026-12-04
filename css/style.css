@@ -33,7 +33,7 @@ a.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(120,80,40,.1
 .chapters{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .chapters div{background:var(--card);border:2px dashed var(--line);border-radius:var(--r);padding:18px 8px;text-align:center}
 .chapters b{display:block;font-size:1.4rem;color:var(--main-d)}
-.chapters .boss{background:#fbe3d6;border-color:#e0846a}
+.chapters .boss{background:#fbe3d6;border-color:#e0846a;grid-column:span 2}
 .chapters .boss b{color:#b94a30}
 .char{display:grid;grid-template-columns:1fr 1.2fr;gap:36px;align-items:center;margin-bottom:56px}
 .char.rev{grid-template-columns:1.2fr 1fr}
