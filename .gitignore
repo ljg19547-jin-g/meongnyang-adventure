@@ -1,4 +1,18 @@
-.claude/
-ref/
-game-fourseasons/
-CLAUDE.md
+# local-only
+.claude/settings.local.json
+
+# Unity / build output (regenerable)
+game-사계의 숲/Build/
+game-사계의 숲/_previews/
+game-사계의 숲/FourSeasonsGame/Library/
+game-사계의 숲/FourSeasonsGame/Temp/
+game-사계의 숲/FourSeasonsGame/Logs/
+game-사계의 숲/FourSeasonsGame/UserSettings/
+game-사계의 숲/FourSeasonsGame/_previews/
+game-사계의 숲/FourSeasonsGame/obj/
+game-사계의 숲/FourSeasonsGame/*.csproj
+game-사계의 숲/FourSeasonsGame/*.sln
+game-사계의 숲/game-사계의
+game-사계의
+*.bak*
+*.log
