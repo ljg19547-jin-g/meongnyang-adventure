@@ -2,11 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>📱 모바일 버전 플레이 · 멍냥 대모험</title>
 <meta name="description" content="브라우저에서 바로 즐기는 멍냥 대모험 – 설치 없이 플레이">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest-mobile.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="멍냥 대모험"><meta name="theme-color" content="#2b211b">
 </head>
 <body>
 <header><div class="wrap">
@@ -21,6 +24,11 @@
   <div class="tabs">
     <a id="tabPc" href="play-pc.html">💻 컴퓨터 버전</a>
     <a id="tabMobile" href="play-mobile.html">📱 모바일 버전</a>
+  </div>
+
+  <div class="install" id="install">
+    <button class="btn" id="installBtn" type="button" style="display:none;margin:0 0 10px">📲 홈 화면에 앱으로 설치</button>
+    <p id="installHint">앱으로 설치하면 주소창 없이 <b>완전 전체화면</b>으로 열려요.</p>
   </div>
 
   <div class="player" id="player">
@@ -110,7 +118,46 @@ async function startGame(){
   screen.appendChild(f);
   if (mode === 'mobile' && isTouch) setPseudoFs(true);   // phones: use the whole screen
 }
-$('startBtn').onclick = startGame;
+// 시작 버튼을 누르는 순간(사용자 터치)에 진짜 전체화면 + 가로 고정을 요청해요 (안드로이드 Chrome). 안 되면 화면 가득 채우기로 대신해요.
+async function enterRealFs(){
+  const req = screen.requestFullscreen || screen.webkitRequestFullscreen;
+  if (!req) return false;
+  try {
+    await req.call(screen, { navigationUI: 'hide' });
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{});
+    return true;
+  } catch(e) { return false; }
+}
+$('startBtn').onclick = () => {
+  const fsP = (mode === 'mobile' && isTouch) ? enterRealFs() : Promise.resolve(false);
+  startGame();
+  fsP.then(ok => { if (!ok && mode === 'mobile' && isTouch) setPseudoFs(true); });
+};
+
+// ---- 앱 설치 (홈 화면에 추가) ----
+const isStandalone = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+let deferredInstall = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if (isStandalone) {
+  $('install').style.display = 'none';
+} else if (isIOS) {
+  $('installHint').innerHTML = '아이폰은 Safari 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 <b>완전 전체화면</b>으로 열려요.';
+} else {
+  $('installHint').innerHTML = '크롬 메뉴(⋮) → <b>홈 화면에 추가 / 앱 설치</b>를 누르면 주소창 없이 <b>완전 전체화면</b>으로 열려요.';
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredInstall = e;
+  $('installBtn').style.display = 'inline-block';
+  $('installHint').innerHTML = '앱으로 설치하면 주소창 없이 <b>완전 전체화면</b>으로 열려요.';
+});
+$('installBtn').onclick = async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null; $('installBtn').style.display = 'none';
+};
+window.addEventListener('appinstalled', () => { $('install').style.display = 'none'; });
 $('reBtn').onclick = () => { const f = screen.querySelector('iframe'); if(f){ f.src = url; setStatus('다시 불러오는 중…'); } else startGame(); };
 // 전체화면: 브라우저 기본 전체화면을 먼저 시도하고, 막혀 있으면 화면을 꽉 채우는 확대 모드로 대신해요.
 function setPseudoFs(on){
