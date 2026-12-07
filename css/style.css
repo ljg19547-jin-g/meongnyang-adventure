@@ -82,3 +82,16 @@ nav a{margin-left:12px}
 body.no-scroll{overflow:hidden}
 #fsClose{position:fixed;bottom:10px;right:10px;z-index:1001;font-family:inherit;font-size:.85rem;background:rgba(43,33,27,.7);color:#fff;border:0;border-radius:99px;padding:6px 14px;cursor:pointer;opacity:.35;transition:.2s}
 #fsClose:hover{opacity:1}
+#fsClose.mob{bottom:auto;right:auto;top:8px;left:8px;opacity:.6}
+.tabs{display:flex;justify-content:center;gap:10px;margin:0 auto 18px;flex-wrap:wrap}
+.tabs button{font-family:inherit;font-size:1.05rem;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:99px;padding:9px 24px;cursor:pointer;transition:.15s}
+.tabs button.on{background:var(--main);color:#fff;border-color:var(--main);box-shadow:0 3px 0 var(--main-d)}
+.versions{max-width:860px;margin:0 auto}
+.ver{position:relative;text-align:center;padding:34px 24px 26px;border-width:3px}
+.ver .badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);color:#fff;font-size:1rem;padding:4px 18px;border-radius:99px;white-space:nowrap}
+.ver .ico{font-size:3.2rem}
+.ver .go{display:inline-block;margin-top:14px;color:#fff;padding:10px 24px;border-radius:99px}
+.ver-pc{border-color:#4a8fd6}.ver-pc .badge,.ver-pc .go{background:#4a8fd6}
+.ver-mobile{border-color:var(--main)}.ver-mobile .badge,.ver-mobile .go{background:var(--main)}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn-row .btn{margin-top:24px}
