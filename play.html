@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>게임 플레이 · 멍냥 대모험</title>
-<meta name="description" content="브라우저에서 바로 즐기는 멍냥 대모험 – 설치 없이 플레이">
+<meta name="description" content="멍냥 대모험 – 컴퓨터 버전과 모바일 버전 중에서 골라 플레이">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -16,39 +16,22 @@
 
 <main>
 <section><div class="wrap">
-  <div class="center"><h2>🎮 바로 플레이</h2><p class="lead" id="lead">설치 없이 브라우저에서 바로! 컴퓨터는 키보드로, 스마트폰은 화면 터치로 즐겨요.</p></div>
-
-  <div class="tabs" role="tablist">
-    <button type="button" id="tabPc" role="tab">💻 컴퓨터 버전</button>
-    <button type="button" id="tabMobile" role="tab">📱 모바일 버전</button>
-  </div>
-
-  <div class="player" id="player">
-    <button id="fsClose" type="button" style="display:none">✕ 전체화면 닫기 (Esc)</button>
-    <div class="screen" id="screen">
-      <div class="cover" id="cover">
-        <img src="images/hero.png" alt="">
-        <div class="cover-in">
-          <button class="btn" id="startBtn" type="button">▶ 게임 시작</button>
-          <p class="hint" id="hint">처음에는 약 50MB를 내려받아요. 잠시만 기다려 주세요.</p>
-        </div>
-      </div>
-    </div>
-    <div class="bar">
-      <span id="status">대기 중</span>
-      <span>
-        <button class="mini" id="fsBtn" type="button">⛶ 전체화면</button>
-        <button class="mini" id="reBtn" type="button">↻ 다시 시작</button>
-        <a class="mini" id="openBtn" target="_blank" rel="noopener">↗ 새 창에서 열기</a>
-      </span>
-    </div>
-  </div>
-
-  <div class="grid g3" style="margin-top:28px">
-    <div class="card" id="ctrlPc"><div class="ico">⌨️</div><h3>컴퓨터 조작</h3><p>방향키 또는 WASD로 이동, 스페이스로 던지기, R로 스킬, 숫자키 1~9로 아이템 선택. 화면을 한 번 클릭하면 키 입력이 들어가요.</p></div>
-    <div class="card" id="ctrlMobile" style="display:none"><div class="ico">📱</div><h3>모바일 조작</h3><p>휴대폰을 <b>가로</b>로 돌려 주세요. 왼쪽 화면을 누른 채 밀면 이동, 오른쪽 큰 버튼은 던지기(THROW), 작은 버튼은 스킬이에요. 아래 아이템 칸을 터치하면 아이템을 고를 수 있고, 닉네임은 칸을 눌러 입력해요.</p></div>
-    <div class="card"><div class="ico">🏆</div><h3>온라인 랭킹</h3><p>전체 클리어 기록은 닉네임과 함께 이 기기의 랭킹에 저장돼요.</p></div>
-    <div class="card"><div class="ico">💻</div><h3>권장 환경</h3><p>컴퓨터는 최신 Chrome / Edge, 스마트폰은 최신 Chrome(안드로이드)·Safari(아이폰)를 권장해요. 모바일은 처음 불러올 때 시간이 조금 걸릴 수 있어요.</p></div>
+  <div class="center"><h2>🎮 게임 플레이</h2><p class="lead">내 기기에 맞는 버전을 골라 주세요. 버전마다 따로 열려요.</p></div>
+  <div class="grid g2 versions">
+    <a class="card ver ver-pc" href="play-pc.html">
+      <span class="badge">컴퓨터 버전</span>
+      <div class="ico">💻</div>
+      <h3>컴퓨터 버전 (PC)</h3>
+      <p>키보드로 즐기는 버전이에요.<br>방향키/WASD 이동 · 스페이스 던지기 · R 스킬</p>
+      <span class="go">▶ 컴퓨터 버전 열기</span>
+    </a>
+    <a class="card ver ver-mobile" href="play-mobile.html">
+      <span class="badge">모바일 버전</span>
+      <div class="ico">📱</div>
+      <h3>모바일 버전 (스마트폰·태블릿)</h3>
+      <p>화면 터치로 즐기는 버전이에요.<br>방향 조이스틱 · 던지기/스킬 버튼 (가로 화면)</p>
+      <span class="go">▶ 모바일 버전 열기</span>
+    </a>
   </div>
 </div></section>
 </main>
@@ -56,85 +39,8 @@
 <footer><div class="wrap">© 2026 멍냥 대모험</div></footer>
 
 <script>
-/* 게임은 이 사이트의 game/ 폴더에 함께 들어 있어요 (GitHub Pages에서도 그대로 동작). */
-const URLS = { pc: 'game/index.html', mobile: 'game/mobile.html' };
-const isTouch = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-let mode = new URLSearchParams(location.search).get('v');
-if (mode !== 'pc' && mode !== 'mobile') mode = isTouch ? 'mobile' : 'pc';
-let url = URLS[mode];
-
-const $ = id => document.getElementById(id);
-const screen = $('screen'), status = $('status'), hint = $('hint'), cover = $('cover');
-
-function setMode(m, keep){
-  mode = m; url = URLS[m];
-  $('openBtn').href = url;
-  $('tabPc').classList.toggle('on', m === 'pc');
-  $('tabMobile').classList.toggle('on', m === 'mobile');
-  $('ctrlPc').style.display = m === 'pc' ? '' : 'none';
-  $('ctrlMobile').style.display = m === 'mobile' ? '' : 'none';
-  $('fsClose').classList.toggle('mob', m === 'mobile');
-  $('fsClose').textContent = m === 'mobile' ? '✕ 닫기' : '✕ 전체화면 닫기 (Esc)';
-  hint.textContent = m === 'mobile' ? '휴대폰을 가로로 돌려 주세요. 처음에는 약 50MB를 내려받아요.' : '처음에는 약 50MB를 내려받아요. 잠시만 기다려 주세요.';
-  if (!keep) {                       // switching tabs: back to the cover so the other version loads fresh
-    setPseudoFs(false);
-    screen.innerHTML = '';
-    screen.appendChild(cover);
-    $('startBtn').disabled = false;
-    setStatus('대기 중');
-  }
-  history.replaceState(null, '', '?v=' + m);
-}
-$('tabPc').onclick = () => { if (mode !== 'pc') setMode('pc'); };
-$('tabMobile').onclick = () => { if (mode !== 'mobile') setMode('mobile'); };
-
-function setStatus(t){ status.textContent = t; }
-
-async function serverUp(){
-  try{
-    const c = new AbortController(); setTimeout(()=>c.abort(), 4000);
-    await fetch(url, {mode:'no-cors', cache:'no-store', signal:c.signal});
-    return true;
-  }catch(e){ return false; }
-}
-
-async function startGame(){
-  $('startBtn').disabled = true; setStatus('서버 확인 중…');
-  if(!(await serverUp())){
-    $('startBtn').disabled = false;
-    setStatus('⚠ 게임을 불러올 수 없어요');
-    hint.textContent = '게임 파일을 불러오지 못했어요. 페이지를 새로고침한 뒤 다시 눌러 주세요.';
-    return;
-  }
-  setStatus('게임 불러오는 중… (처음엔 조금 걸려요)');
-  screen.innerHTML = '';
-  const f = document.createElement('iframe');
-  f.src = url; f.title = '멍냥 대모험 게임'; f.allow = 'fullscreen; autoplay; gamepad'; f.allowFullscreen = true;
-  f.onload = () => { setStatus(mode === 'mobile' ? '플레이 중 – 화면을 터치해 조작해요' : '플레이 중 – 화면을 클릭하면 조작할 수 있어요'); f.focus(); };
-  screen.appendChild(f);
-  if (mode === 'mobile' && isTouch) setPseudoFs(true);   // phones: use the whole screen
-}
-$('startBtn').onclick = startGame;
-$('reBtn').onclick = () => { const f = screen.querySelector('iframe'); if(f){ f.src = url; setStatus('다시 불러오는 중…'); } else startGame(); };
-// 전체화면: 브라우저 기본 전체화면을 먼저 시도하고, 막혀 있으면 화면을 꽉 채우는 확대 모드로 대신해요.
-function setPseudoFs(on){
-  screen.classList.toggle('pseudo-fs', on);
-  document.body.classList.toggle('no-scroll', on);
-  $('fsClose').style.display = on ? 'block' : 'none';
-  const f = screen.querySelector('iframe'); if(f) f.focus();
-}
-$('fsClose').onclick = () => setPseudoFs(false);
-document.addEventListener('keydown', e => { if(e.key === 'Escape') setPseudoFs(false); });
-$('fsBtn').onclick = async () => {
-  if(screen.classList.contains('pseudo-fs')){ setPseudoFs(false); return; }
-  if(document.fullscreenElement){ document.exitFullscreen(); return; }
-  let f = screen.querySelector('iframe');
-  if(!f){ await startGame(); f = screen.querySelector('iframe'); if(!f) return; }
-  const req = f.requestFullscreen || f.webkitRequestFullscreen;
-  try{ if(req) await req.call(f); }catch(e){}
-  setTimeout(() => { if(!document.fullscreenElement && !document.webkitFullscreenElement) setPseudoFs(true); else f.focus(); }, 350);
-};
-setMode(mode, true);
+// 스마트폰으로 들어오면 모바일 버전을 바로 열어 줘요.
+if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !location.search.includes('stay')) location.replace('play-mobile.html');
 </script>
 </body>
 </html>
