@@ -7,6 +7,7 @@
 <meta name="description" content="멍냥 대모험 – 컴퓨터 버전과 모바일 버전 중에서 골라 플레이">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest-mobile.webmanifest"><meta name="theme-color" content="#2b211b">
 </head>
 <body>
 <header><div class="wrap">
@@ -33,6 +34,11 @@
       <span class="go">▶ 모바일 버전 열기</span>
     </a>
   </div>
+  <div class="appinstall" id="appInstallBox">
+    <h3>📲 모바일 버전을 앱으로 설치하기</h3>
+    <p>홈 화면에 "멍냥 대모험" 앱 아이콘을 만들어요. 주소창 없이 <b>완전 전체화면</b>으로 바로 플레이!</p>
+    <button class="btn" id="appInstall" type="button">📲 앱으로 설치</button>
+  </div>
 </div></section>
 </main>
 
@@ -42,5 +48,6 @@
 // 스마트폰으로 들어오면 모바일 버전을 바로 열어 줘요.
 if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !location.search.includes('stay')) location.replace('play-mobile.html');
 </script>
+<script src="js/install.js"></script>
 </body>
 </html>

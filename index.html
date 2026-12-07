@@ -7,6 +7,7 @@
 <meta name="description" content="강아지와 고양이가 새 주인을 찾아 떠나는 아케이드 대모험 게임 '멍냥 대모험'">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest-mobile.webmanifest"><meta name="theme-color" content="#2b211b">
 </head>
 <body>
 <header><div class="wrap">
@@ -43,6 +44,11 @@
       <span class="go">▶ 모바일로 플레이</span>
     </a>
   </div>
+  <div class="appinstall" id="appInstallBox">
+    <h3>📲 모바일 버전을 앱으로 설치하기</h3>
+    <p>홈 화면에 "멍냥 대모험" 앱 아이콘을 만들어요. 주소창 없이 <b>완전 전체화면</b>으로 바로 플레이!</p>
+    <button class="btn" id="appInstall" type="button">📲 앱으로 설치</button>
+  </div>
 </div></section>
 
 <section><div class="wrap">
@@ -73,5 +79,6 @@
 <footer><div class="wrap">© 2026 멍냥 대모험</div></footer>
 <script src="js/app.js"></script>
 <script>renderList(document.getElementById('latest'), 3)</script>
+<script src="js/install.js"></script>
 </body>
 </html>
